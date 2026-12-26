@@ -1,0 +1,30 @@
+# Python virtual environments
+venv/
+.venv/
+env/
+
+# Python caches and generated files
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+
+# Node.js and frontend build output
+node_modules/
+dist/
+build/
+.vite/
+coverage/
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Temporary and editor-generated files
+*.tmp
+*.temp
+*.bak
+*.swp
+*.log

@@ -1,0 +1,359 @@
+{
+  "appliances": [
+    {
+      "id": "ceiling_fan",
+      "name": "Ceiling Fan",
+      "category": "air_circulation",
+      "description": "A household ceiling-mounted fan that circulates air using an electric motor and rotating blades.",
+      "typical_lifespan_years": 10,
+      "estimated_replacement_cost_min": 1500,
+      "estimated_replacement_cost_max": 6000,
+      "cost_data_note": "All repair and replacement amounts in this knowledge base are illustrative INR estimates, not verified live market prices. Actual prices vary by location, brand, model, parts, and labor.",
+      "common_symptoms": [
+        "Fan does not start",
+        "Fan runs slowly",
+        "Fan makes humming or rattling noises",
+        "Fan wobbles or vibrates",
+        "Fan speed does not change"
+      ],
+      "possible_faults": [
+        {
+          "fault_id": "ceiling_fan_capacitor_failure",
+          "fault_name": "Motor capacitor failure",
+          "description": "A weakened or failed capacitor can prevent the motor from starting or reduce its running speed.",
+          "symptoms": ["Fan hums but does not start", "Fan starts only when blades are pushed", "Fan runs slower than usual"],
+          "severity": "medium",
+          "repair_cost_min": 300,
+          "repair_cost_max": 1200,
+          "repair_time_estimate": "30-60 minutes",
+          "requires_professional": true,
+          "safety_warning": "Isolate power at the breaker before inspection. Capacitors can retain charge; replacement should be done by a qualified electrician.",
+          "confidence_keywords": ["humming", "slow", "won't start", "starts when pushed", "capacitor"]
+        },
+        {
+          "fault_id": "ceiling_fan_bearing_wear",
+          "fault_name": "Motor bearing wear",
+          "description": "Worn or dry motor bearings can cause friction, noise, heat, and reduced rotation.",
+          "symptoms": ["Grinding or squeaking noise", "Fan rotates unevenly", "Motor housing becomes unusually warm"],
+          "severity": "medium",
+          "repair_cost_min": 800,
+          "repair_cost_max": 2500,
+          "repair_time_estimate": "1-2 hours",
+          "requires_professional": true,
+          "safety_warning": "Switch off and isolate the electrical supply. A ceiling fan is overhead and may require secure access and motor disassembly by a technician.",
+          "confidence_keywords": ["grinding", "squeaking", "bearing", "friction", "warm motor"]
+        },
+        {
+          "fault_id": "ceiling_fan_winding_damage",
+          "fault_name": "Motor winding damage",
+          "description": "Damaged or overheated motor windings can cause failure to run, excessive heat, or repeated protective trips.",
+          "symptoms": ["Fan will not run", "Burning smell", "Breaker trips when fan is switched on", "Motor overheats"],
+          "severity": "high",
+          "repair_cost_min": 1200,
+          "repair_cost_max": 3500,
+          "repair_time_estimate": "2-5 hours",
+          "requires_professional": true,
+          "safety_warning": "Stop using the fan and isolate power. Burning smells or breaker trips may indicate an electrical fault; do not open or energize the motor yourself.",
+          "confidence_keywords": ["burning smell", "overheating", "breaker trips", "winding", "electrical smell"]
+        },
+        {
+          "fault_id": "ceiling_fan_speed_control_fault",
+          "fault_name": "Speed regulator or switch fault",
+          "description": "A damaged wall regulator, switch, or its wiring can interrupt operation or prevent speed adjustment.",
+          "symptoms": ["Speed control has no effect", "Fan works only at one speed", "Intermittent operation at the switch"],
+          "severity": "medium",
+          "repair_cost_min": 200,
+          "repair_cost_max": 1000,
+          "repair_time_estimate": "30-90 minutes",
+          "requires_professional": true,
+          "safety_warning": "Wall controls carry mains voltage. Isolate the circuit and have wiring checked by a qualified electrician.",
+          "confidence_keywords": ["regulator", "switch", "one speed", "speed control", "intermittent"]
+        }
+      ]
+    },
+    {
+      "id": "washing_machine",
+      "name": "Washing Machine",
+      "category": "laundry",
+      "description": "A household appliance that washes laundry using water, detergent, a drum or agitator, and powered control and drive components.",
+      "typical_lifespan_years": 8,
+      "estimated_replacement_cost_min": 12000,
+      "estimated_replacement_cost_max": 45000,
+      "cost_data_note": "All repair and replacement amounts in this knowledge base are illustrative INR estimates, not verified live market prices. Actual prices vary by location, brand, model, parts, and labor.",
+      "common_symptoms": [
+        "Machine does not start",
+        "Water does not enter or drain",
+        "Drum does not spin",
+        "Excessive vibration or noise",
+        "Water leaks during a cycle"
+      ],
+      "possible_faults": [
+        {
+          "fault_id": "washing_machine_inlet_valve_fault",
+          "fault_name": "Water inlet valve fault",
+          "description": "A clogged or electrically faulty inlet valve can restrict or stop water from entering the machine.",
+          "symptoms": ["Machine fills slowly or not at all", "Filling continues after it should stop", "Water inlet error appears"],
+          "severity": "medium",
+          "repair_cost_min": 800,
+          "repair_cost_max": 2500,
+          "repair_time_estimate": "45-90 minutes",
+          "requires_professional": true,
+          "safety_warning": "Unplug the machine and close the water supply before inspection. Check for leaks after any valve service.",
+          "confidence_keywords": ["not filling", "slow fill", "water inlet", "inlet valve", "fill error"]
+        },
+        {
+          "fault_id": "washing_machine_drain_pump_blockage_or_failure",
+          "fault_name": "Drain pump blockage or failure",
+          "description": "Debris in the pump or a failed drain pump can prevent used water from leaving the machine.",
+          "symptoms": ["Water remains in the drum", "Drain cycle is unusually noisy", "Machine stops before spin"],
+          "severity": "medium",
+          "repair_cost_min": 1200,
+          "repair_cost_max": 3500,
+          "repair_time_estimate": "1-2 hours",
+          "requires_professional": true,
+          "safety_warning": "Unplug the machine and prepare for residual water before opening any accessible filter. Do not reach into a powered pump or handle wet electrical parts.",
+          "confidence_keywords": ["not draining", "water remains", "drain pump", "stuck before spin", "drain noise"]
+        },
+        {
+          "fault_id": "washing_machine_drive_belt_wear",
+          "fault_name": "Drive belt worn or displaced",
+          "description": "A loose, worn, or displaced belt in applicable models can prevent the drum from turning correctly.",
+          "symptoms": ["Motor runs but drum does not turn", "Drum slips under load", "Squealing noise during operation"],
+          "severity": "medium",
+          "repair_cost_min": 500,
+          "repair_cost_max": 1800,
+          "repair_time_estimate": "1-2 hours",
+          "requires_professional": true,
+          "safety_warning": "Disconnect power and water before service. Internal moving parts and sharp edges can cause injury; use a technician if the cabinet must be opened.",
+          "confidence_keywords": ["drum not turning", "slipping", "belt", "squealing", "motor runs"]
+        },
+        {
+          "fault_id": "washing_machine_control_board_fault",
+          "fault_name": "Electronic control board fault",
+          "description": "A failed control board or its connections can cause unresponsive controls, interrupted cycles, or incorrect operation.",
+          "symptoms": ["Display or buttons are unresponsive", "Cycles stop unexpectedly", "Error codes recur after a reset"],
+          "severity": "high",
+          "repair_cost_min": 2500,
+          "repair_cost_max": 8000,
+          "repair_time_estimate": "1-3 hours",
+          "requires_professional": true,
+          "safety_warning": "Unplug the machine before service. Control boards contain mains-voltage circuitry; diagnosis and replacement should be performed by a qualified technician.",
+          "confidence_keywords": ["unresponsive", "control board", "cycle stops", "recurring error", "display blank"]
+        }
+      ]
+    },
+    {
+      "id": "refrigerator",
+      "name": "Refrigerator",
+      "category": "food_preservation",
+      "description": "A household refrigeration appliance that removes heat from insulated compartments using a compressor and sealed refrigerant circuit.",
+      "typical_lifespan_years": 12,
+      "estimated_replacement_cost_min": 15000,
+      "estimated_replacement_cost_max": 70000,
+      "cost_data_note": "All repair and replacement amounts in this knowledge base are illustrative INR estimates, not verified live market prices. Actual prices vary by location, brand, model, parts, and labor.",
+      "common_symptoms": [
+        "Fresh-food or freezer compartment is too warm",
+        "Food freezes in the fresh-food compartment",
+        "Water leaks inside or under the refrigerator",
+        "Compressor runs continuously or does not start",
+        "Unusual buzzing, clicking, or frost buildup"
+      ],
+      "possible_faults": [
+        {
+          "fault_id": "refrigerator_door_gasket_failure",
+          "fault_name": "Door gasket worn or damaged",
+          "description": "A torn, loose, or hardened door seal allows warm air to enter and reduces cooling efficiency.",
+          "symptoms": ["Visible gaps or tears in the seal", "Condensation near the door", "Excessive frost", "Compressor runs frequently"],
+          "severity": "low",
+          "repair_cost_min": 800,
+          "repair_cost_max": 2500,
+          "repair_time_estimate": "30-90 minutes",
+          "requires_professional": false,
+          "safety_warning": "Keep hands clear of pinch points when checking the door. If the gasket requires panel removal, unplug the refrigerator and use a technician.",
+          "confidence_keywords": ["door seal", "gasket", "warm air", "frost", "door gap"]
+        },
+        {
+          "fault_id": "refrigerator_temperature_sensor_fault",
+          "fault_name": "Thermostat or temperature sensor fault",
+          "description": "An inaccurate thermostat or temperature sensor can cause insufficient cooling, overcooling, or irregular cycling.",
+          "symptoms": ["Temperature fluctuates", "Food freezes in the refrigerator section", "Cooling cycles are irregular"],
+          "severity": "medium",
+          "repair_cost_min": 800,
+          "repair_cost_max": 2500,
+          "repair_time_estimate": "45-120 minutes",
+          "requires_professional": true,
+          "safety_warning": "Unplug the refrigerator before internal electrical inspection. A technician should verify sensor readings and wiring.",
+          "confidence_keywords": ["temperature fluctuates", "too warm", "freezing food", "thermostat", "temperature sensor"]
+        },
+        {
+          "fault_id": "refrigerator_compressor_failure",
+          "fault_name": "Compressor or starting component failure",
+          "description": "A failed compressor or start component can prevent the refrigeration system from circulating refrigerant and cooling.",
+          "symptoms": ["Both compartments remain warm", "Repeated clicking without startup", "Compressor is silent or unusually hot"],
+          "severity": "high",
+          "repair_cost_min": 5000,
+          "repair_cost_max": 15000,
+          "repair_time_estimate": "3-6 hours",
+          "requires_professional": true,
+          "safety_warning": "Do not open electrical compartments or attempt compressor work. Isolate power if there is a burning smell; compressor and mains-voltage repairs require a qualified technician.",
+          "confidence_keywords": ["not cooling", "compressor", "clicking", "won't start", "hot compressor"]
+        },
+        {
+          "fault_id": "refrigerator_refrigerant_leak",
+          "fault_name": "Sealed-system refrigerant leak",
+          "description": "A leak or restriction in the sealed refrigerant circuit can cause weak cooling and may require leak detection and sealed-system repair.",
+          "symptoms": ["Persistent weak cooling", "Compressor runs for long periods", "Oily residue near a refrigerant line", "Frost pattern is abnormal"],
+          "severity": "high",
+          "repair_cost_min": 2500,
+          "repair_cost_max": 9000,
+          "repair_time_estimate": "2-6 hours",
+          "requires_professional": true,
+          "safety_warning": "Do not puncture, cut, heat, or attempt to recharge refrigerant lines. Refrigerant handling and sealed-system repair must be performed by a qualified refrigeration technician with appropriate equipment.",
+          "confidence_keywords": ["refrigerant", "gas leak", "weak cooling", "oily residue", "sealed system"]
+        }
+      ]
+    },
+    {
+      "id": "water_purifier",
+      "name": "Water Purifier",
+      "category": "water_treatment",
+      "description": "A household drinking-water treatment unit that may combine sediment and carbon filtration with reverse osmosis, ultraviolet treatment, or other stages.",
+      "typical_lifespan_years": 5,
+      "estimated_replacement_cost_min": 5000,
+      "estimated_replacement_cost_max": 25000,
+      "cost_data_note": "All repair and replacement amounts in this knowledge base are illustrative INR estimates, not verified live market prices. Actual prices vary by location, brand, model, parts, and labor.",
+      "common_symptoms": [
+        "No water or low water flow",
+        "Water has an unusual taste or odor",
+        "Purifier leaks",
+        "Pump runs continuously or is noisy",
+        "Purification or UV indicator shows a fault"
+      ],
+      "possible_faults": [
+        {
+          "fault_id": "water_purifier_filter_exhaustion",
+          "fault_name": "Filter or membrane exhausted",
+          "description": "A clogged pre-filter or exhausted membrane can reduce flow and may impair treatment performance.",
+          "symptoms": ["Reduced output flow", "Unusual taste or odor", "Filter-change indicator is active", "Reject-water ratio changes"],
+          "severity": "medium",
+          "repair_cost_min": 800,
+          "repair_cost_max": 3000,
+          "repair_time_estimate": "30-90 minutes",
+          "requires_professional": true,
+          "safety_warning": "Close the water inlet and unplug the unit before service. Use compatible food-contact replacement parts and flush the system according to the manufacturer's instructions.",
+          "confidence_keywords": ["low flow", "bad taste", "odor", "filter change", "membrane"]
+        },
+        {
+          "fault_id": "water_purifier_booster_pump_failure",
+          "fault_name": "Booster pump fault",
+          "description": "A weak, blocked, or failed booster pump can reduce production in purifier models that use a pump.",
+          "symptoms": ["Very slow or no purified water", "Pump is unusually noisy", "Pump does not start", "Unit repeatedly cycles"],
+          "severity": "medium",
+          "repair_cost_min": 1200,
+          "repair_cost_max": 3500,
+          "repair_time_estimate": "1-2 hours",
+          "requires_professional": true,
+          "safety_warning": "Water and electricity are present in the unit. Unplug it and close the supply valve before inspection; pump wiring and pressure checks should be handled by a technician.",
+          "confidence_keywords": ["no water", "slow output", "pump noise", "booster pump", "pump not starting"]
+        },
+        {
+          "fault_id": "water_purifier_solenoid_valve_fault",
+          "fault_name": "Inlet solenoid valve fault",
+          "description": "A stuck or electrically faulty inlet solenoid can stop water entry or allow uncontrolled filling.",
+          "symptoms": ["No water enters the unit", "Water continues entering when the unit is off", "Intermittent filling"],
+          "severity": "medium",
+          "repair_cost_min": 700,
+          "repair_cost_max": 2200,
+          "repair_time_estimate": "45-90 minutes",
+          "requires_professional": true,
+          "safety_warning": "Close the water supply and unplug the purifier before service. Do not handle energized valve wiring near water; have the valve and leak protection checked by a technician.",
+          "confidence_keywords": ["not filling", "continuous water", "solenoid", "inlet valve", "intermittent filling"]
+        },
+        {
+          "fault_id": "water_purifier_uv_or_control_fault",
+          "fault_name": "UV lamp or control circuit fault",
+          "description": "A failed UV lamp, ballast, sensor, or control circuit can trigger an alert or interrupt a treatment stage in applicable models.",
+          "symptoms": ["UV indicator is off or flashing", "Purifier reports a service error", "Unit stops despite water supply"],
+          "severity": "high",
+          "repair_cost_min": 1500,
+          "repair_cost_max": 5000,
+          "repair_time_estimate": "1-2 hours",
+          "requires_professional": true,
+          "safety_warning": "Unplug the unit before service. UV-C radiation can injure eyes and skin; never operate an exposed UV lamp. Electrical control repairs near water require a qualified technician.",
+          "confidence_keywords": ["UV light", "UV error", "service light", "control circuit", "purifier error"]
+        }
+      ]
+    },
+    {
+      "id": "television",
+      "name": "Television",
+      "category": "home_entertainment",
+      "description": "A household display and audio appliance that receives video signals and displays images using an LCD, LED, OLED, or related panel technology.",
+      "typical_lifespan_years": 8,
+      "estimated_replacement_cost_min": 10000,
+      "estimated_replacement_cost_max": 80000,
+      "cost_data_note": "All repair and replacement amounts in this knowledge base are illustrative INR estimates, not verified live market prices. Actual prices vary by location, brand, model, screen technology, parts, and labor.",
+      "common_symptoms": [
+        "Television does not power on",
+        "Sound works but screen is dark",
+        "Picture has lines, flicker, or discoloration",
+        "Television restarts or shuts down unexpectedly",
+        "No picture from connected sources"
+      ],
+      "possible_faults": [
+        {
+          "fault_id": "television_power_board_failure",
+          "fault_name": "Power supply board fault",
+          "description": "A failed power supply component can prevent startup, cause repeated restarts, or produce intermittent power.",
+          "symptoms": ["No standby light", "Television will not turn on", "Repeated clicking or restart", "Power indicator flashes"],
+          "severity": "high",
+          "repair_cost_min": 2000,
+          "repair_cost_max": 7000,
+          "repair_time_estimate": "1-3 hours",
+          "requires_professional": true,
+          "safety_warning": "Unplug the television and do not open its casing. Power boards can contain mains-voltage circuitry and capacitors that retain a dangerous charge after unplugging.",
+          "confidence_keywords": ["no power", "standby light", "clicking", "restarting", "power board"]
+        },
+        {
+          "fault_id": "television_led_backlight_failure",
+          "fault_name": "LED backlight failure",
+          "description": "Failed or degraded backlight LEDs can leave an LCD television with a very dim or dark picture while sound remains.",
+          "symptoms": ["Sound is present but picture is dark", "Picture is visible only with a flashlight", "Uneven bright or dark patches"],
+          "severity": "medium",
+          "repair_cost_min": 2500,
+          "repair_cost_max": 9000,
+          "repair_time_estimate": "2-5 hours",
+          "requires_professional": true,
+          "safety_warning": "Unplug the television before moving it. Panel disassembly is delicate and internal power circuitry may retain charge; backlight repair should be done by a qualified technician.",
+          "confidence_keywords": ["sound no picture", "dark screen", "dim picture", "backlight", "flashlight test"]
+        },
+        {
+          "fault_id": "television_mainboard_failure",
+          "fault_name": "Main board fault",
+          "description": "A main board fault can interrupt signal processing, input selection, software startup, or audio and video output.",
+          "symptoms": ["Television freezes or reboots", "Inputs are not detected", "No picture or sound on multiple sources", "Controls respond intermittently"],
+          "severity": "medium",
+          "repair_cost_min": 3000,
+          "repair_cost_max": 12000,
+          "repair_time_estimate": "1-3 hours",
+          "requires_professional": true,
+          "safety_warning": "Disconnect power before any external cable checks. Do not open the television; internal boards combine mains-voltage and sensitive electronic circuits.",
+          "confidence_keywords": ["freezing", "rebooting", "no signal", "inputs not working", "main board"]
+        },
+        {
+          "fault_id": "television_display_panel_damage",
+          "fault_name": "Display panel damage",
+          "description": "Physical damage or an internal panel defect can cause persistent lines, cracks, blotches, or large areas without an image.",
+          "symptoms": ["Cracked screen", "Vertical or horizontal lines", "Black blotches", "Part of the image is missing"],
+          "severity": "high",
+          "repair_cost_min": 8000,
+          "repair_cost_max": 30000,
+          "repair_time_estimate": "2-6 hours",
+          "requires_professional": true,
+          "safety_warning": "Do not press, bend, or attempt to remove the display panel; broken glass and sharp edges can cause injury. Panel replacement is specialized and may cost more than replacing the television.",
+          "confidence_keywords": ["cracked screen", "lines", "black spots", "panel", "half screen"]
+        }
+      ]
+    }
+  ]
+}
