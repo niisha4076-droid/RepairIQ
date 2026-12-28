@@ -659,10 +659,10 @@ def decide_repair_or_replace(
 
     if not repairability_available:
         all_reasoning.append(
-            "Repairability could not be scored because some criteria are unknown; this factor was not used in the decision."
+            "Verified repairability information is unavailable; this factor was not used in the decision."
         )
         warnings.append(
-            "The repairability score is unavailable. The recommendation uses the available fault, cost, lifespan, and condition information only."
+            "No repairability score is available. The recommendation uses the available fault, cost, lifespan, and condition information only."
         )
     elif repairability_high:
         all_reasoning.append("The repairability score supports a practical repair.")

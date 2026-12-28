@@ -22,8 +22,7 @@ const inrFormatter = new Intl.NumberFormat('en-IN', {
 });
 
 function ApplianceCard({ appliance, isSelected, onSelect }) {
-  const ApplianceIcon =
-    iconsByName[appliance.name.toLowerCase()] ?? Wrench;
+  const ApplianceIcon = iconsByName[appliance.name.toLowerCase()] ?? Wrench;
   const replacementRange = appliance.estimated_replacement_cost;
 
   return (
@@ -31,49 +30,60 @@ function ApplianceCard({ appliance, isSelected, onSelect }) {
       type="button"
       onClick={() => onSelect(appliance.id)}
       aria-pressed={isSelected}
-      className={`group flex h-full w-full flex-col rounded-2xl border bg-white p-5 text-left shadow-sm transition duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800 sm:p-6 ${
+      className={`group flex h-full w-full flex-col rounded-3xl border bg-white p-5 text-left transition duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800 sm:p-6 ${
         isSelected
-          ? 'border-emerald-700 ring-2 ring-emerald-700/15'
-          : 'border-slate-200 hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-md'
+          ? 'border-emerald-800 ring-2 ring-emerald-800/15 shadow-[0_14px_35px_rgba(72,33,45,0.12)]'
+          : 'border-slate-200 shadow-[0_7px_22px_rgba(53,42,43,0.035)] hover:-translate-y-1 hover:border-emerald-300 hover:shadow-[0_18px_38px_rgba(72,33,45,0.1)]'
       }`}
     >
       <span
-        className={`grid size-12 place-items-center rounded-xl transition ${
+        className={`grid size-14 place-items-center rounded-2xl transition ${
           isSelected
             ? 'bg-emerald-800 text-white'
             : 'bg-emerald-50 text-emerald-800 group-hover:bg-emerald-100'
         }`}
       >
-        <ApplianceIcon size={22} strokeWidth={1.8} aria-hidden="true" />
+        <ApplianceIcon size={23} strokeWidth={1.8} aria-hidden="true" />
       </span>
-      <span className="mt-5 text-base font-semibold tracking-tight text-slate-900">
+      <span className="mt-5 text-lg font-bold tracking-tight text-slate-950">
         {appliance.name}
       </span>
-      <span className="mt-2 line-clamp-3 min-h-[4.5rem] text-sm leading-6 text-slate-500">
+      <span className="mt-2 line-clamp-3 min-h-[4.5rem] text-sm leading-6 text-slate-600">
         {appliance.description}
       </span>
-      <span className="mt-5 flex w-full flex-wrap justify-between gap-x-3 gap-y-1 border-t border-slate-100 pt-4 text-xs text-slate-500">
-        <span>Typical lifespan</span>
-        <span className="font-semibold text-slate-700">
-          {appliance.typical_lifespan_years} years
+      <span className="mt-5 grid gap-2 border-t border-slate-200 pt-4 text-xs text-slate-600">
+        <span className="flex items-center justify-between gap-2">
+          Typical lifespan
+          <span className="font-semibold text-slate-800">
+            {appliance.typical_lifespan_years} years
+          </span>
         </span>
-      </span>
-      <span className="mt-2 flex w-full flex-wrap justify-between gap-x-3 gap-y-1 text-xs text-slate-500">
-        <span>Replacement estimate</span>
-        <span className="font-semibold text-slate-700">
-          {inrFormatter.format(replacementRange.minimum)}–
-          {inrFormatter.format(replacementRange.maximum)}
+        <span className="flex items-center justify-between gap-2">
+          Replacement estimate
+          <span className="text-right font-semibold text-slate-800">
+            {inrFormatter.format(replacementRange.minimum)}–
+            {inrFormatter.format(replacementRange.maximum)}
+          </span>
         </span>
       </span>
       <span
-        className={`mt-5 inline-flex items-center gap-1.5 text-sm font-semibold ${
+        className={`mt-5 inline-flex items-center gap-2 text-sm font-bold ${
           isSelected
             ? 'text-emerald-800'
             : 'text-slate-500 group-hover:text-emerald-800'
         }`}
       >
-        {isSelected ? 'Selected' : 'Select appliance'}
-        {isSelected && <span aria-hidden="true">✓</span>}
+        <span
+          className={`grid size-5 place-items-center rounded-full border text-[10px] ${
+            isSelected
+              ? 'border-emerald-800 bg-emerald-800 text-white'
+              : 'border-slate-300 text-transparent group-hover:border-emerald-600'
+          }`}
+          aria-hidden="true"
+        >
+          ✓
+        </span>
+        {isSelected ? 'Selected appliance' : 'Choose this appliance'}
       </span>
     </button>
   );

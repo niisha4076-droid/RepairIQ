@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   AlertCircle,
   ArrowLeft,
@@ -9,42 +9,7 @@ import {
 } from 'lucide-react';
 import { assessAppliance } from '../services/api.js';
 
-export const REPAIRABILITY_CRITERIA = [
-  {
-    key: 'spare_part_availability',
-    label: 'Spare part availability',
-    description: 'Are replacement parts easy to find for this appliance?',
-  },
-  {
-    key: 'ease_of_repair',
-    label: 'Ease of repair',
-    description: 'Does the repair seem straightforward rather than specialized?',
-  },
-  {
-    key: 'spare_part_affordability',
-    label: 'Spare part affordability',
-    description: 'Do replacement parts seem reasonably priced?',
-  },
-  {
-    key: 'repair_documentation',
-    label: 'Repair documentation',
-    description: 'Can you find useful manuals or repair instructions?',
-  },
-  {
-    key: 'service_accessibility',
-    label: 'Service accessibility',
-    description: 'Can you access a qualified repair service in your area?',
-  },
-  {
-    key: 'long_term_support',
-    label: 'Long-term support',
-    description: 'Does the manufacturer continue to support this model?',
-  },
-];
-
-const initialCriteria = Object.fromEntries(
-  REPAIRABILITY_CRITERIA.map(({ key }) => [key, null]),
-);
+const MAX_EXPECTED_LIFESPAN_YEARS = 100;
 
 const conditionOptions = [
   ['excellent', 'Excellent'],
@@ -72,13 +37,16 @@ function AssessmentPage({
   const [age, setAge] = useState(
     initialValues?.applianceAgeYears?.toString() ?? '',
   );
+  const [expectedLifespan, setExpectedLifespan] = useState(
+    initialValues?.expectedLifespanYears?.toString() ??
+      appliance.typical_lifespan_years?.toString() ??
+      '',
+  );
+  const [lifespanApplianceId, setLifespanApplianceId] = useState(appliance.id);
   const [condition, setCondition] = useState(
     initialValues?.applianceCondition ?? 'good',
   );
   const [symptoms, setSymptoms] = useState(initialValues?.symptoms ?? '');
-  const [repairability, setRepairability] = useState(
-    initialValues?.repairabilityCriteria ?? initialCriteria,
-  );
   const [safetyConcern, setSafetyConcern] = useState(
     initialValues?.safetyConcern ?? false,
   );
@@ -86,17 +54,36 @@ function AssessmentPage({
   const [submitError, setSubmitError] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
+  useEffect(() => {
+    if (appliance.id !== lifespanApplianceId) {
+      setExpectedLifespan(
+        appliance.typical_lifespan_years?.toString() ?? '',
+      );
+      setLifespanApplianceId(appliance.id);
+    }
+  }, [
+    appliance.id,
+    appliance.typical_lifespan_years,
+    lifespanApplianceId,
+  ]);
+
   async function handleSubmit(event) {
     event.preventDefault();
     const ageValue = age.trim() === '' ? Number.NaN : Number(age);
+    const lifespanValue =
+      expectedLifespan.trim() === '' ? Number.NaN : Number(expectedLifespan);
     const nextErrors = {};
 
     if (!Number.isFinite(ageValue) || ageValue < 0) {
       nextErrors.age = 'Enter a valid age of 0 years or more.';
     }
-    if (!Number.isFinite(appliance.typical_lifespan_years) ||
-        appliance.typical_lifespan_years <= 0) {
-      nextErrors.lifespan = 'The appliance lifespan data is unavailable.';
+    if (
+      !Number.isFinite(lifespanValue) ||
+      lifespanValue <= 0 ||
+      lifespanValue > MAX_EXPECTED_LIFESPAN_YEARS
+    ) {
+      nextErrors.lifespan =
+        `Enter an expected lifespan greater than 0 and no more than ${MAX_EXPECTED_LIFESPAN_YEARS} years.`;
     }
     if (!symptoms.trim()) {
       nextErrors.symptoms = 'Describe at least one symptom to continue.';
@@ -109,9 +96,9 @@ function AssessmentPage({
       appliance_id: appliance.id,
       symptoms: symptoms.trim(),
       appliance_age_years: ageValue,
+      expected_lifespan_years: lifespanValue,
       appliance_condition: condition,
       safety_concern: safetyConcern,
-      repairability_criteria: repairability,
     };
 
     setSubmitting(true);
@@ -122,9 +109,9 @@ function AssessmentPage({
         submission: {
           brand: brand.trim(),
           applianceAgeYears: ageValue,
+          expectedLifespanYears: lifespanValue,
           applianceCondition: condition,
           symptoms: symptoms.trim(),
-          repairabilityCriteria: { ...repairability },
           safetyConcern,
         },
       });
@@ -136,18 +123,18 @@ function AssessmentPage({
   }
 
   const inputClass =
-    'mt-2 min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-emerald-700 focus:ring-2 focus:ring-emerald-700/15';
+    'form-control mt-2 min-h-12 w-full rounded-xl border px-4 py-3 text-sm outline-none transition placeholder:text-slate-400 focus:border-emerald-700 focus:ring-0';
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900">
-      <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur">
+    <div className="min-h-screen bg-slate-100 text-slate-900">
+      <header className="site-header sticky top-0 z-30">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-3.5 sm:px-8 lg:px-10">
           <a
             href="#assessment"
-            className="flex items-center gap-3 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-800"
+            className="flex items-center gap-3 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-800"
             aria-label="RepairIQ assessment"
           >
-            <span className="grid size-10 place-items-center rounded-xl bg-emerald-900 text-emerald-50">
+            <span className="brand-mark">
               <Wrench size={19} aria-hidden="true" />
             </span>
             <span>
@@ -162,7 +149,7 @@ function AssessmentPage({
           <button
             type="button"
             onClick={onBack}
-            className="inline-flex min-h-10 items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800"
+            className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800"
           >
             <ArrowLeft size={16} aria-hidden="true" />
             <span className="hidden sm:inline">Back to home</span>
@@ -173,11 +160,11 @@ function AssessmentPage({
 
       <main
           id="assessment"
-          className="mx-auto max-w-4xl px-5 py-9 sm:px-8 sm:py-12"
+          className="mx-auto max-w-6xl px-5 py-8 sm:px-8 sm:py-12"
         >
-          <div className="mb-7">
+          <div className="mb-7 max-w-3xl">
             <p className="section-eyebrow">Appliance assessment</p>
-            <h1 className="mt-2 text-3xl font-semibold tracking-tight text-slate-950 sm:text-4xl">
+            <h1 className="display-heading mt-2 text-3xl font-semibold tracking-tight text-slate-950 sm:text-4xl lg:text-5xl">
               Tell us what’s going on
             </h1>
             <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-600 sm:text-base">
@@ -186,9 +173,31 @@ function AssessmentPage({
             </p>
           </div>
 
-          <form onSubmit={handleSubmit} noValidate className="space-y-6">
+          <div className="surface-card mb-5 flex flex-wrap items-center gap-4 rounded-3xl p-4 sm:px-6 sm:py-5">
+            <span className="brand-mark">
+              <Wrench size={19} aria-hidden="true" />
+            </span>
+            <div className="min-w-0 flex-1">
+              <p className="text-xs font-bold uppercase tracking-[0.14em] text-slate-500">
+                Selected appliance
+              </p>
+              <p className="mt-1 truncate text-base font-bold text-slate-950">
+                {appliance.name}
+              </p>
+            </div>
+            <div className="border-l border-slate-200 pl-4">
+              <p className="text-xs text-slate-500">Assessment lifespan</p>
+              <p className="mt-1 text-sm font-bold text-slate-800">
+                {expectedLifespan
+                  ? `${expectedLifespan} years`
+                  : 'Not set'}
+              </p>
+            </div>
+          </div>
+
+          <form onSubmit={handleSubmit} noValidate className="space-y-5">
             <section
-              className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7"
+              className="surface-card rounded-3xl p-5 sm:p-7"
               aria-labelledby="appliance-info-heading"
             >
               <div className="mb-5">
@@ -262,12 +271,25 @@ function AssessmentPage({
                   <input
                     id="lifespan"
                     type="number"
-                    className={`${inputClass} bg-slate-50`}
-                    value={appliance.typical_lifespan_years}
-                    readOnly
+                    min="0"
+                    max={MAX_EXPECTED_LIFESPAN_YEARS}
+                    step="any"
+                    inputMode="decimal"
+                    className={inputClass}
+                    value={expectedLifespan}
+                    onChange={(event) =>
+                      setExpectedLifespan(event.target.value)
+                    }
+                    aria-required="true"
+                    aria-invalid={Boolean(errors.lifespan)}
+                    aria-describedby={`lifespan-hint${errors.lifespan ? ' lifespan-error' : ''}`}
                   />
-                  <p className="mt-1.5 text-xs leading-5 text-slate-500">
-                    RepairIQ reference used by the assessment.
+                  <p
+                    id="lifespan-hint"
+                    className="mt-1.5 text-xs leading-5 text-slate-500"
+                  >
+                    Enter the estimated useful life of your appliance. This is
+                    different from its warranty period.
                   </p>
                   <FieldError id="lifespan-error">{errors.lifespan}</FieldError>
                 </div>
@@ -295,7 +317,7 @@ function AssessmentPage({
             </section>
 
             <section
-              className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7"
+              className="surface-card rounded-3xl p-5 sm:p-7"
               aria-labelledby="symptoms-heading"
             >
               <div className="mb-5">
@@ -338,7 +360,7 @@ function AssessmentPage({
             </section>
 
             <section
-              className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7"
+              className="surface-card rounded-3xl p-5 sm:p-7"
               aria-labelledby="repairability-heading"
             >
               <div className="mb-5">
@@ -347,75 +369,24 @@ function AssessmentPage({
                   id="repairability-heading"
                   className="mt-1 text-xl font-semibold text-slate-950"
                 >
-                  What do you know about repair?
+                  Repairability information
                 </h2>
-                <p className="mt-2 rounded-lg bg-emerald-50 p-3 text-sm leading-6 text-emerald-950">
-                  These are your estimates, not verified brand or technician
-                  ratings. Choose “Not sure” whenever you don’t know.
-                </p>
               </div>
-              <div className="space-y-4">
-                {REPAIRABILITY_CRITERIA.map((criterion, index) => (
-                  <fieldset
-                    key={criterion.key}
-                    className="rounded-xl border border-slate-200 p-4 sm:p-5"
-                  >
-                    <legend className="px-1 text-sm font-semibold text-slate-900">
-                      {index + 1}. {criterion.label}
-                    </legend>
-                    <p className="mb-3 text-xs leading-5 text-slate-600">
-                      {criterion.description}
-                    </p>
-                    <div className="flex flex-wrap gap-1.5" role="group" aria-label={`${criterion.label} score`}>
-                      {Array.from({ length: 11 }, (_, score) => (
-                        <button
-                          key={score}
-                          type="button"
-                          aria-label={`${criterion.label}: ${score} out of 10`}
-                          aria-pressed={repairability[criterion.key] === score}
-                          onClick={() =>
-                            setRepairability((current) => ({
-                              ...current,
-                              [criterion.key]: score,
-                            }))
-                          }
-                          className={`grid size-9 place-items-center rounded-lg border text-sm font-medium transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800 ${
-                            repairability[criterion.key] === score
-                              ? 'border-emerald-800 bg-emerald-800 text-white'
-                              : 'border-slate-200 bg-white text-slate-700 hover:border-emerald-500'
-                          }`}
-                        >
-                          {score}
-                        </button>
-                      ))}
-                      <button
-                        type="button"
-                        aria-pressed={repairability[criterion.key] === null}
-                        onClick={() =>
-                          setRepairability((current) => ({
-                            ...current,
-                            [criterion.key]: null,
-                          }))
-                        }
-                        className={`min-h-9 rounded-lg border px-3 text-xs font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800 ${
-                          repairability[criterion.key] === null
-                            ? 'border-amber-700 bg-amber-50 text-amber-950'
-                            : 'border-slate-200 bg-white text-slate-600 hover:border-amber-500'
-                        }`}
-                      >
-                        Not sure
-                      </button>
-                    </div>
-                    <p className="mt-2 text-xs text-slate-500">
-                      0 = very difficult · 10 = very easy
-                    </p>
-                  </fieldset>
-                ))}
+              <div className="rounded-xl border border-amber-200 bg-amber-50 p-4">
+                <h3 className="font-semibold text-amber-950">
+                  Insufficient verified data
+                </h3>
+                <p className="mt-1 text-sm leading-6 text-amber-900">
+                  RepairIQ does not yet have verified repairability information
+                  for this appliance. A reliable score cannot be calculated
+                  without verified data, so unknown criteria are not estimated
+                  or treated as zero.
+                </p>
               </div>
             </section>
 
             <section
-              className="rounded-2xl border border-amber-200 bg-amber-50 p-5 shadow-sm sm:p-7"
+              className="rounded-3xl border border-amber-200 bg-amber-50 p-5 shadow-[0_8px_24px_rgba(53,42,43,0.04)] sm:p-7"
               aria-labelledby="safety-heading"
             >
               <div className="flex items-start gap-3">
@@ -473,11 +444,11 @@ function AssessmentPage({
               have them verified by a qualified technician.
             </p>
 
-            <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-between">
+            <div className="flex flex-col-reverse gap-3 rounded-2xl border border-slate-200 bg-white/70 p-4 sm:flex-row sm:justify-between sm:p-5">
               <button
                 type="button"
                 onClick={onBack}
-                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-5 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800"
+                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-bold text-slate-700 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800"
               >
                 <ArrowLeft size={16} aria-hidden="true" />
                 Back to home
@@ -485,7 +456,7 @@ function AssessmentPage({
               <button
                 type="submit"
                 disabled={submitting}
-                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-emerald-800 px-5 py-3 text-sm font-semibold text-white transition hover:bg-emerald-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800 disabled:cursor-wait disabled:opacity-65"
+                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-emerald-800 px-6 py-3 text-sm font-bold text-white shadow-sm hover:bg-emerald-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800 disabled:cursor-wait disabled:opacity-65"
               >
                 {submitting ? (
                   <>

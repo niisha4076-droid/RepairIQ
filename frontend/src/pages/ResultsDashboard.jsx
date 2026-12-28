@@ -8,7 +8,15 @@ import {
   ShieldAlert,
   Wrench,
 } from 'lucide-react';
-import { REPAIRABILITY_CRITERIA } from './AssessmentPage.jsx';
+
+const REPAIRABILITY_CRITERIA = [
+  { key: 'spare_part_availability', label: 'Spare part availability' },
+  { key: 'ease_of_repair', label: 'Ease of repair' },
+  { key: 'spare_part_affordability', label: 'Spare part affordability' },
+  { key: 'repair_documentation', label: 'Repair documentation' },
+  { key: 'service_accessibility', label: 'Service accessibility' },
+  { key: 'long_term_support', label: 'Long-term support' },
+];
 
 const moneyFormatter = new Intl.NumberFormat('en-IN', {
   style: 'currency',
@@ -85,12 +93,12 @@ function TextList({ items, emptyMessage }) {
 function SectionCard({ eyebrow, title, icon: Icon, children, className = '' }) {
   return (
     <section
-      className={`print-report-section rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7 ${className}`}
+      className={`print-report-section surface-card rounded-3xl p-5 sm:p-7 ${className}`}
       aria-label={title}
     >
       <div className="print-section-heading mb-5 flex items-start gap-3">
         {Icon && (
-          <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-emerald-50 text-emerald-800">
+          <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-emerald-50 text-emerald-800">
             <Icon size={20} aria-hidden="true" />
           </span>
         )}
@@ -108,7 +116,7 @@ function SectionCard({ eyebrow, title, icon: Icon, children, className = '' }) {
 
 function Metric({ label, value, note }) {
   return (
-    <div className="print-metric rounded-xl border border-slate-200 bg-white p-4">
+    <div className="print-metric rounded-2xl border border-slate-200 bg-slate-50/60 p-4">
       <dt className="text-sm text-slate-500">{label}</dt>
       <dd className="mt-1 break-words text-base font-semibold text-slate-950">
         {value}
@@ -122,7 +130,7 @@ function MissingResults({ onHome, onBackToAssessment, missingState }) {
   return (
     <main className="mx-auto max-w-3xl px-5 py-12 sm:px-8 sm:py-16">
       <div
-        className="rounded-3xl border border-amber-200 bg-white p-6 shadow-sm sm:p-9"
+        className="surface-card rounded-3xl p-6 sm:p-9"
         role="alert"
       >
         <span className="grid size-12 place-items-center rounded-2xl bg-amber-50 text-amber-800">
@@ -401,7 +409,8 @@ function Repairability({ assessment }) {
         icon={CheckCircle2}
       >
         <p className="text-sm leading-6 text-slate-600">
-          Repairability information was not included in the API response.
+          Insufficient verified data. A reliable repairability score cannot
+          currently be calculated.
         </p>
       </SectionCard>
     );
@@ -433,14 +442,15 @@ function Repairability({ assessment }) {
       {unknownStatus ? (
         <div className="rounded-xl border border-amber-200 bg-amber-50 p-4">
           <h3 className="font-semibold text-amber-950">
-            Repairability score unavailable
+            Insufficient verified data
           </h3>
           <p className="mt-1 text-sm leading-6 text-amber-900">
-            The API returned insufficient data. Unknown criteria were not
-            assigned scores and no complete score is shown.
+            RepairIQ does not yet have verified repairability information for
+            this appliance, so a reliable weighted score cannot be calculated.
+            Unknown criteria are not estimated or treated as zero.
           </p>
           <p className="mt-2 text-sm font-medium text-amber-950">
-            Missing criteria:{' '}
+            Criteria without verified data:{' '}
             {missingCriteria?.length
               ? missingCriteria
                   .map(
@@ -603,7 +613,7 @@ function ResultsDashboard({
 
   if (!assessment) {
     return (
-      <div className="min-h-screen bg-slate-50">
+      <div className="min-h-screen bg-slate-100">
         <MissingResults
           onHome={onHome}
           onBackToAssessment={isRecord(result) ? onBackToAssessment : null}
@@ -632,6 +642,11 @@ function ResultsDashboard({
     0,
     Number.MAX_VALUE,
   );
+  const expectedLifespan = boundedNumber(
+    assessment.expected_lifespan_years ?? submission.expectedLifespanYears,
+    0,
+    100,
+  );
   const applianceCondition =
     conditionLabels[submission.applianceCondition] || 'Not supplied';
   const reportDate = new Intl.DateTimeFormat('en-IN', {
@@ -648,8 +663,8 @@ function ResultsDashboard({
     : [];
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900">
-      <header className="results-navigation border-b border-slate-200 bg-white">
+    <div className="min-h-screen bg-slate-100 text-slate-900">
+      <header className="results-navigation site-header">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-5 py-3.5 sm:px-8 lg:px-10">
           <a
             href="/"
@@ -657,10 +672,10 @@ function ResultsDashboard({
               event.preventDefault();
               onHome();
             }}
-            className="flex items-center gap-3 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-800"
+            className="flex items-center gap-3 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-800"
             aria-label="RepairIQ homepage"
           >
-            <span className="grid size-10 place-items-center rounded-xl bg-emerald-900 text-emerald-50">
+            <span className="brand-mark">
               <Wrench size={19} aria-hidden="true" />
             </span>
             <span>
@@ -676,7 +691,7 @@ function ResultsDashboard({
             <button
               type="button"
               onClick={() => window.print()}
-              className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800"
+              className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm font-bold text-slate-700 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800"
             >
               <Printer size={16} aria-hidden="true" />
               Print report
@@ -684,7 +699,7 @@ function ResultsDashboard({
             <button
               type="button"
               onClick={onBackToAssessment}
-              className="inline-flex min-h-10 items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800"
+              className="inline-flex min-h-11 items-center gap-2 rounded-xl px-3 py-2 text-sm font-bold text-slate-700 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800"
             >
               <ArrowLeft size={16} aria-hidden="true" />
               <span className="hidden sm:inline">Back to assessment</span>
@@ -693,7 +708,7 @@ function ResultsDashboard({
             <button
               type="button"
               onClick={onHome}
-              className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-emerald-800 px-3 py-2 text-sm font-semibold text-white transition hover:bg-emerald-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800"
+              className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-emerald-800 px-4 py-2 text-sm font-bold text-white hover:bg-emerald-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800"
             >
               Homepage
               <ArrowRight size={15} aria-hidden="true" />
@@ -711,7 +726,7 @@ function ResultsDashboard({
 
       <main className="print-report-main mx-auto max-w-7xl space-y-5 px-5 py-8 sm:px-8 sm:py-10 lg:px-10">
         <section
-          className="print-report-section print-report-summary rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7"
+          className="print-report-section print-report-summary surface-card rounded-3xl p-5 sm:p-7"
           aria-label="Assessment summary"
         >
           <p className="section-eyebrow">01 · Assessment summary</p>
@@ -745,6 +760,14 @@ function ResultsDashboard({
               }
             />
             <Metric
+              label="Expected useful life"
+              value={
+                expectedLifespan === null
+                  ? 'Not retained with this response'
+                  : `${expectedLifespan} ${expectedLifespan === 1 ? 'year' : 'years'}`
+              }
+            />
+            <Metric
               label="Reported symptoms"
               value={symptom || 'Not supplied by API or form state'}
             />
@@ -771,13 +794,19 @@ function ResultsDashboard({
           />
         )}
 
-        <FaultAssessment faultAssessment={faultAssessment} />
-        <Recommendation
-          decision={decision}
-          hasINRCosts={costEstimation?.currency === 'INR'}
-        />
-        <CostEstimation costEstimation={costEstimation} />
-        <Repairability assessment={repairability} />
+        <div className="results-grid grid items-start gap-5 lg:grid-cols-[minmax(0,1.08fr)_minmax(340px,0.92fr)]">
+          <div className="grid min-w-0 content-start gap-5">
+            <FaultAssessment faultAssessment={faultAssessment} />
+            <CostEstimation costEstimation={costEstimation} />
+          </div>
+          <div className="grid min-w-0 content-start gap-5">
+            <Recommendation
+              decision={decision}
+              hasINRCosts={costEstimation?.currency === 'INR'}
+            />
+            <Repairability assessment={repairability} />
+          </div>
+        </div>
 
         <SectionCard
           eyebrow="06 · Disclosures"

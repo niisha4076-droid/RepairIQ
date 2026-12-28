@@ -10,10 +10,11 @@ from pydantic import BaseModel, ConfigDict, Field, StrictBool, field_validator
 
 ApplianceCondition = Literal["excellent", "good", "fair", "poor"]
 FaultSeverity = Literal["low", "medium", "high", "critical"]
+MAX_EXPECTED_LIFESPAN_YEARS = 100
 
 
 class RepairabilityCriteria(BaseModel):
-    """Explicit, evidence-based scores required by the repairability service."""
+    """Legacy client-supplied scores retained for request compatibility."""
 
     model_config = ConfigDict(extra="forbid")
 
@@ -47,9 +48,18 @@ class AssessmentRequest(BaseModel):
     appliance_id: str
     symptoms: str
     appliance_age_years: float = Field(ge=0)
+    expected_lifespan_years: Optional[float] = Field(
+        default=None, gt=0, le=MAX_EXPECTED_LIFESPAN_YEARS
+    )
     appliance_condition: ApplianceCondition
     safety_concern: StrictBool
-    repairability_criteria: RepairabilityCriteria
+    repairability_criteria: RepairabilityCriteria = Field(
+        default_factory=RepairabilityCriteria,
+        description=(
+            "Legacy compatibility input; user-supplied scores are not used to "
+            "produce a repairability assessment."
+        ),
+    )
 
     @field_validator("appliance_id")
     @classmethod
@@ -77,6 +87,20 @@ class AssessmentRequest(BaseModel):
                 raise ValueError("appliance_age_years must be finite")
         except OverflowError as error:
             raise ValueError("appliance_age_years must be finite") from error
+        return value
+
+    @field_validator("expected_lifespan_years", mode="before")
+    @classmethod
+    def validate_expected_lifespan_type(cls, value: object) -> object:
+        if value is None:
+            return value
+        if isinstance(value, bool) or not isinstance(value, (int, float)):
+            raise ValueError("expected_lifespan_years must be numeric")
+        try:
+            if not math.isfinite(value):
+                raise ValueError("expected_lifespan_years must be finite")
+        except OverflowError as error:
+            raise ValueError("expected_lifespan_years must be finite") from error
         return value
 
 
@@ -177,6 +201,7 @@ class DecisionResponse(BaseModel):
 class AssessmentResponse(BaseModel):
     status: str
     appliance_id: str
+    expected_lifespan_years: Optional[float] = None
     message: str
     fault_assessment: FaultAssessmentResponse
     cost_estimation: Optional[CostEstimationResponse] = None
