@@ -250,13 +250,18 @@ def get_appliance(appliance_id: str) -> ApplianceDetails:
     summary="Assess an appliance fault",
     description=(
         "Matches the supplied symptoms, estimates costs for the selected fault, "
-        "scores explicitly supplied repairability criteria, and returns "
+        "reports whether verified repairability data is available, and returns "
         "rule-based decision support. Similarity scores are not probabilities."
     ),
 )
 def assess_appliance(request: AssessmentRequest) -> AssessmentResponse:
     appliance = _find_appliance(request.appliance_id)
-    lifespan = _validated_lifespan(appliance)
+    default_lifespan = _validated_lifespan(appliance)
+    lifespan = (
+        request.expected_lifespan_years
+        if request.expected_lifespan_years is not None
+        else default_lifespan
+    )
 
     fault_assessment = match_faults(request.appliance_id, request.symptoms)
     match_status = fault_assessment.get("status")
@@ -274,8 +279,11 @@ def assess_appliance(request: AssessmentRequest) -> AssessmentResponse:
         )
 
     results = fault_assessment.get("results")
-    repairability = assess_repairability(
-        request.repairability_criteria.model_dump(exclude_none=True)
+    # No verified repairability criteria exist in the current knowledge base.
+    repairability = assess_repairability({})
+    repairability["message"] = (
+        "Insufficient verified data is available to calculate a reliable "
+        "repairability score. Unknown criteria have not been estimated."
     )
 
     if match_status != "matches_found" or not isinstance(results, list) or not results:
@@ -283,7 +291,7 @@ def assess_appliance(request: AssessmentRequest) -> AssessmentResponse:
             request.appliance_id,
             fault_assessment,
             None,
-            None,
+            repairability,
             request.appliance_age_years,
             lifespan,
             request.appliance_condition,
@@ -311,6 +319,7 @@ def assess_appliance(request: AssessmentRequest) -> AssessmentResponse:
         return AssessmentResponse(
             status=response_status,
             appliance_id=request.appliance_id,
+            expected_lifespan_years=lifespan,
             message=(
                 "No reliable fault match was found. An automatic repair-or-replacement "
                 "recommendation cannot be made; seek a qualified technician's assessment."
@@ -386,6 +395,7 @@ def assess_appliance(request: AssessmentRequest) -> AssessmentResponse:
             else "success"
         ),
         appliance_id=request.appliance_id,
+        expected_lifespan_years=lifespan,
         message=fault_assessment.get("message", "Assessment completed."),
         fault_assessment=validated_fault_assessment,
         cost_estimation=validated_cost_estimation,
