@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import logging
 import math
+import os
 from typing import Any, Dict, List
 
 from fastapi import FastAPI, HTTPException, Request
@@ -37,6 +38,23 @@ FAULT_MATCH_DISCLAIMER = (
     "Fault matches are preliminary text matches. Similarity scores are not "
     "validated fault probabilities or confirmed diagnoses."
 )
+DEFAULT_ALLOWED_ORIGINS = [
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
+]
+
+
+def _get_allowed_origins() -> List[str]:
+    configured_origins = os.getenv("REPAIRIQ_ALLOWED_ORIGINS")
+    if configured_origins is None:
+        return DEFAULT_ALLOWED_ORIGINS.copy()
+
+    origins = [origin.strip() for origin in configured_origins.split(",")]
+    origins = [origin for origin in origins if origin]
+    if any("*" in origin for origin in origins):
+        raise ValueError("REPAIRIQ_ALLOWED_ORIGINS must not contain wildcard origins.")
+    return origins
+
 
 app = FastAPI(
     title="RepairIQ API",
@@ -52,10 +70,7 @@ app = FastAPI(
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "http://localhost:5173",
-        "http://127.0.0.1:5173",
-    ],
+    allow_origins=_get_allowed_origins(),
     allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],

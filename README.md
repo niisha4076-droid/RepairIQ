@@ -215,6 +215,29 @@ The frontend defaults to the API base URL `http://127.0.0.1:8000`. To use a
 different backend URL, set `VITE_API_BASE_URL` in `frontend\.env` before
 starting Vite. The repository includes `frontend\.env.example` as a reference.
 
+## Configure CORS for Render
+
+When `REPAIRIQ_ALLOWED_ORIGINS` is not set, the backend allows the local Vite
+origins `http://localhost:5173` and `http://127.0.0.1:5173`. To allow a deployed
+frontend, configure the backend Web Service in Render:
+
+1. Open the backend service in the Render Dashboard and select **Environment**.
+2. Add an environment variable named `REPAIRIQ_ALLOWED_ORIGINS`.
+3. Set its value to the exact frontend origin or origins, separated by commas.
+   For example:
+
+   ```text
+   https://repairiq-frontend.onrender.com,https://www.example.com
+   ```
+
+   Replace these example origins with the actual frontend URL(s). Include the
+   scheme and host, but no trailing slash.
+4. Save the environment variable and redeploy or restart the backend service.
+
+The backend trims whitespace and ignores empty comma-separated entries. Do not
+set the value to `*`; wildcard origins are rejected. The allowed methods and
+headers remain unchanged, and credentials remain disabled.
+
 ## How the application works
 
 1. **Check the connection.** The home page requests the backend health status
